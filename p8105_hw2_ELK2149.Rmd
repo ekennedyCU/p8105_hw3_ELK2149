@@ -249,11 +249,15 @@ Consistent with previous plot, Manhattan has the highest average and highest ren
 
 
 ```{r}
-combined_plot <- borough_plot + zip_boxplot +
+combined_plot = borough_plot + zip_boxplot +
   plot_layout(widths = c(2, 1)) +
   plot_annotation(
     title = "Analysis of NYC Rental Prices"
   )
 
 combined_plot
+
+ggplot2::ggsave(
+  "results/rent_combined.png"
+)
 ```
