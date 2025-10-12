@@ -449,20 +449,83 @@ fruits, packaged vegetables fruits, yogurt, packaged cheese.</p>
   group_by(aisle) |&gt; 
   slice_head(n = 3)
 
-top_items</code></pre>
-<pre><code>## # A tibble: 9 × 3
-## # Groups:   aisle [3]
-##   aisle                      product_name                                      n
-##   &lt;chr&gt;                      &lt;chr&gt;                                         &lt;int&gt;
-## 1 baking ingredients         Light Brown Sugar                               499
-## 2 baking ingredients         Pure Baking Soda                                387
-## 3 baking ingredients         Cane Sugar                                      336
-## 4 dog food care              Snack Sticks Chicken &amp; Rice Recipe Dog Treats    30
-## 5 dog food care              Organix Chicken &amp; Brown Rice Recipe              28
-## 6 dog food care              Small Dog Biscuits                               26
-## 7 packaged vegetables fruits Organic Baby Spinach                           9784
-## 8 packaged vegetables fruits Organic Raspberries                            5546
-## 9 packaged vegetables fruits Organic Blueberries                            4966</code></pre>
+knitr::kable(top_items, col.names = c(&quot;Aisle&quot;, &quot;Product Name&quot;, &quot;Number of Orders&quot;))</code></pre>
+<table>
+<colgroup>
+<col width="30%" />
+<col width="51%" />
+<col width="18%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Aisle</th>
+<th align="left">Product Name</th>
+<th align="right">Number of Orders</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">baking ingredients</td>
+<td align="left">Light Brown Sugar</td>
+<td align="right">499</td>
+</tr>
+<tr class="even">
+<td align="left">baking ingredients</td>
+<td align="left">Pure Baking Soda</td>
+<td align="right">387</td>
+</tr>
+<tr class="odd">
+<td align="left">baking ingredients</td>
+<td align="left">Cane Sugar</td>
+<td align="right">336</td>
+</tr>
+<tr class="even">
+<td align="left">dog food care</td>
+<td align="left">Snack Sticks Chicken &amp; Rice Recipe Dog Treats</td>
+<td align="right">30</td>
+</tr>
+<tr class="odd">
+<td align="left">dog food care</td>
+<td align="left">Organix Chicken &amp; Brown Rice Recipe</td>
+<td align="right">28</td>
+</tr>
+<tr class="even">
+<td align="left">dog food care</td>
+<td align="left">Small Dog Biscuits</td>
+<td align="right">26</td>
+</tr>
+<tr class="odd">
+<td align="left">packaged vegetables fruits</td>
+<td align="left">Organic Baby Spinach</td>
+<td align="right">9784</td>
+</tr>
+<tr class="even">
+<td align="left">packaged vegetables fruits</td>
+<td align="left">Organic Raspberries</td>
+<td align="right">5546</td>
+</tr>
+<tr class="odd">
+<td align="left">packaged vegetables fruits</td>
+<td align="left">Organic Blueberries</td>
+<td align="right">4966</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>ave_order_time &lt;- instacart |&gt; 
+  filter(product_name %in% c(&quot;Pink Lady Apples&quot;, &quot;Coffee Ice Cream&quot;)) |&gt; 
+  group_by(product_name, order_dow) |&gt; 
+  summarise(mean_hour = mean(order_hour_of_day), .groups = &quot;drop&quot;) |&gt; 
+  pivot_wider(
+    names_from = order_dow,
+    values_from = mean_hour
+  )
+
+ave_order_time</code></pre>
+<pre><code>## # A tibble: 2 × 8
+##   product_name       `0`   `1`   `2`   `3`   `4`   `5`   `6`
+##   &lt;chr&gt;            &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+## 1 Coffee Ice Cream  13.8  14.3  15.4  15.3  15.2  12.3  13.8
+## 2 Pink Lady Apples  13.4  11.4  11.7  14.2  11.6  12.8  11.9</code></pre>
 
 
 

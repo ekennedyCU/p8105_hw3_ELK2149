@@ -67,5 +67,21 @@ top_items <- instacart |>
   group_by(aisle) |> 
   slice_head(n = 3)
 
-top_items
+knitr::kable(top_items, col.names = c("Aisle", "Product Name", "Number of Orders"))
+
+```
+
+```{r}
+ave_order_time <- instacart |> 
+  filter(product_name %in% c("Pink Lady Apples", "Coffee Ice Cream")) |> 
+  group_by(product_name, order_dow) |> 
+  summarise(mean_hour = mean(order_hour_of_day), .groups = "drop") |> 
+  pivot_wider(
+    names_from = order_dow,
+    values_from = mean_hour
+  )
+
+ave_order_time
+
+
 ```
