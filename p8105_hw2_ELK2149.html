@@ -374,6 +374,7 @@ library(tidyverse)</code></pre>
 library(readxl)
 library(knitr)
 library(ggplot2)</code></pre>
+<p><strong><em>Problem 1</em></strong></p>
 <pre class="r"><code>instacart |&gt; 
   janitor::clean_names()</code></pre>
 <pre><code>## # A tibble: 1,384,617 × 15
@@ -514,18 +515,62 @@ knitr::kable(top_items, col.names = c(&quot;Aisle&quot;, &quot;Product Name&quot
 <pre class="r"><code>ave_order_time &lt;- instacart |&gt; 
   filter(product_name %in% c(&quot;Pink Lady Apples&quot;, &quot;Coffee Ice Cream&quot;)) |&gt; 
   group_by(product_name, order_dow) |&gt; 
-  summarise(mean_hour = mean(order_hour_of_day), .groups = &quot;drop&quot;) |&gt; 
+  summarise(mean_hour = mean(order_hour_of_day)) |&gt; 
   pivot_wider(
     names_from = order_dow,
     values_from = mean_hour
-  )
-
-ave_order_time</code></pre>
-<pre><code>## # A tibble: 2 × 8
-##   product_name       `0`   `1`   `2`   `3`   `4`   `5`   `6`
-##   &lt;chr&gt;            &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
-## 1 Coffee Ice Cream  13.8  14.3  15.4  15.3  15.2  12.3  13.8
-## 2 Pink Lady Apples  13.4  11.4  11.7  14.2  11.6  12.8  11.9</code></pre>
+  )</code></pre>
+<pre><code>## `summarise()` has grouped output by &#39;product_name&#39;. You can override using the
+## `.groups` argument.</code></pre>
+<pre class="r"><code>ave_order_time |&gt; 
+  rename(
+    Sunday = `0`,
+    Monday = `1`,
+    Tuesday = `2`,
+    Wednesday = `3`,
+    Thursday = `4`,
+    Friday = `5`,
+    Saturday = `6`
+  ) |&gt; 
+  knitr::kable(col.names = c(&quot;Product&quot;, &quot;Sun&quot;, &quot;Mon&quot;, &quot;Tue&quot;, &quot;Wed&quot;, &quot;Thu&quot;, &quot;Fri&quot;, &quot;Sat&quot;),
+               digits = 2)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Product</th>
+<th align="right">Sun</th>
+<th align="right">Mon</th>
+<th align="right">Tue</th>
+<th align="right">Wed</th>
+<th align="right">Thu</th>
+<th align="right">Fri</th>
+<th align="right">Sat</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Coffee Ice Cream</td>
+<td align="right">13.77</td>
+<td align="right">14.32</td>
+<td align="right">15.38</td>
+<td align="right">15.32</td>
+<td align="right">15.22</td>
+<td align="right">12.26</td>
+<td align="right">13.83</td>
+</tr>
+<tr class="even">
+<td align="left">Pink Lady Apples</td>
+<td align="right">13.44</td>
+<td align="right">11.36</td>
+<td align="right">11.70</td>
+<td align="right">14.25</td>
+<td align="right">11.55</td>
+<td align="right">12.78</td>
+<td align="right">11.94</td>
+</tr>
+</tbody>
+</table>
+<p>*** Problem 2 ***</p>
 
 
 

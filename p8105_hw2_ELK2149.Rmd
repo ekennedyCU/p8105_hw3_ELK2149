@@ -16,6 +16,8 @@ library(knitr)
 library(ggplot2)
 ```
 
+***Problem 1***
+
 ```{r}
 instacart |> 
   janitor::clean_names()
@@ -75,13 +77,25 @@ knitr::kable(top_items, col.names = c("Aisle", "Product Name", "Number of Orders
 ave_order_time <- instacart |> 
   filter(product_name %in% c("Pink Lady Apples", "Coffee Ice Cream")) |> 
   group_by(product_name, order_dow) |> 
-  summarise(mean_hour = mean(order_hour_of_day), .groups = "drop") |> 
+  summarise(mean_hour = mean(order_hour_of_day)) |> 
   pivot_wider(
     names_from = order_dow,
     values_from = mean_hour
   )
 
-ave_order_time
-
-
+ave_order_time |> 
+  rename(
+    Sunday = `0`,
+    Monday = `1`,
+    Tuesday = `2`,
+    Wednesday = `3`,
+    Thursday = `4`,
+    Friday = `5`,
+    Saturday = `6`
+  ) |> 
+  knitr::kable(col.names = c("Product", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"),
+               digits = 2)
 ```
+
+*** Problem 2 ***
+
