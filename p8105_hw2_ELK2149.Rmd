@@ -16,4 +16,28 @@ library(knitr)
 ```
 
 ```{r}
+instacart |> 
+  janitor::clean_names()
 
+top_reordered <- instacart |> 
+  group_by(product_name) |> 
+  summarise(total_reorders = sum(reordered)) |> 
+  arrange(desc(total_reorders)) |> 
+  slice(1)
+```
+
+The variables in this dataset are: `r (names(instacart))`. 
+
+The dataset has `r nrow(instacart)` rows and `r ncol(instacart)` columns. Instacart contains data relating to the types of items ordered using their online service, frequency and repetition of orders, and where these items are located by department and asile. 
+
+There are `r dplyr::n_distinct(instacart$department)` distinct departments identified in this data set, and `r dplyr::n_distinct(instacart$aisle)` aisles.
+
+The most frequently ordered product in the dataset is `r names(which.max(table(instacart$product_name)))`, with a total of `r max(table(instacart$product_name))` orders. `r top_reordered$product_name` is also the most reordered item, with `r top_reordered$total_reorders` reorders.
+
+```{r}
+aisle_order_counts <- instacart %>%
+  count(aisle, sort = TRUE)
+aisle_order_counts
+```
+
+The top 5 aisles by total items ordered are `r paste(aisle_order_counts$aisle[1:5], collapse = ", ")`.
