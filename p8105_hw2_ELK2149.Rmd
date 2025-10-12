@@ -1,0 +1,19 @@
+---
+title: "p8105_hw3_ELK2149"
+output: html_document
+date: "2025-10-04"
+---
+
+```{r}
+library(p8105.datasets)
+data("instacart")
+
+library(moderndive)
+library(tidyverse)
+library(dplyr)
+library(readxl)
+library(knitr)
+```
+
+```{r}
+
