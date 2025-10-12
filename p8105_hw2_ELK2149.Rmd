@@ -13,6 +13,7 @@ library(tidyverse)
 library(dplyr)
 library(readxl)
 library(knitr)
+library(ggplot2)
 ```
 
 ```{r}
@@ -41,3 +42,21 @@ aisle_order_counts
 ```
 
 The top 5 aisles by total items ordered are `r paste(aisle_order_counts$aisle[1:5], collapse = ", ")`.
+
+```{r}
+instacart |> 
+  count(aisle, sort = TRUE) |> 
+  filter(n > 10000) |> 
+  
+  ggplot(aes(x = reorder(aisle, n), y = n)) +
+  geom_col() +
+  labs(
+    title = "Number of Items Ordered per Aisle",
+    x = "Aisle",
+    y = "Number of Items Ordered"
+  ) + 
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
+  
+
+
+```
