@@ -153,7 +153,7 @@ zip_116
 zip_under_10
 ```
 
-Some zip codes are observed rarely, because the land they serve is zoned as non-residential areas, where sales would not be accomplished on the Zillow website. Other zip codes serve entirely residential areas, which would demonstrate greater turnover on Zillow.
+Some zip codes are observed rarely, because the land they serve is zoned as non-residential areas, where sales would not be accomplished on the Zillow website. Other zip codes serve entirely residential areas, which would demonstrate greater turnover on Zillow. There are `r zip_116` zip codes represented for every month of the data set, while `r zip_under_10` zip codes are found in less than 10 months.
 
 ```{r}
 borough_year_avg =
@@ -176,6 +176,39 @@ kable(
   borough_year_avg,
   digits = 0,
   col.names = c("Borough", names(borough_year_avg)[-1]),
-  caption = "Average Rental Price by Borough and Year"
+  caption = "Average Rent by Borough and Year"
 )
+```
+
+It appears most rents dropped in Kings, New York, and Queens (but not the Bronx) in 2020 and 2021. Richmond data was not included until 2020, so the same observation cannot be made. 
+
+```{r}
+zip_year = full_zip_df |>
+  filter(!is.na(zori)) |>
+  group_by(county, zip_code, year) |>
+  summarise(rental_price = mean(zori, na.rm = TRUE), .groups = "drop")
+
+#facilitating comparisons across boroughs
+borough_year <- zip_year |>
+  group_by(county, year) |>
+  summarise(rental_price_b = mean(rental_price, na.rm = TRUE), .groups = "drop")
+
+zip_plot <- ggplot(zip_year, aes(x = year, y = rental_price, group = zip_code)) +
+  geom_line(alpha = 0.2) +
+  labs(
+    title = "Rental Price Trends",
+    x = "Year",
+    y = "Rental Price ($)"
+  )
+
+borough_plot <- zip_plot +
+  geom_line(
+    data = borough_year,
+    aes(x = year, y = rental_price_b, color = county, group = county),
+    linewidth = 1.2
+  ) + 
+  scale_x_continuous(breaks = unique(zip_year$year)) +
+  labs(subtitle = "Grey lines = ZIP codes, Color lines = Borough averages")
+
+borough_plot
 ```
