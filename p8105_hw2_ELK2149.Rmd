@@ -155,3 +155,27 @@ zip_under_10
 
 Some zip codes are observed rarely, because the land they serve is zoned as non-residential areas, where sales would not be accomplished on the Zillow website. Other zip codes serve entirely residential areas, which would demonstrate greater turnover on Zillow.
 
+```{r}
+borough_year_avg =
+  full_zip_df |>
+  group_by(county, year) |>
+  summarise(
+    avg_rent = mean(zori, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  arrange(county, year) |>
+  pivot_wider(
+    names_from = year,
+    values_from = avg_rent
+  ) |>
+  select(where(~ !all(is.na(.))))
+
+borough_year_avg
+
+kable(
+  borough_year_avg,
+  digits = 0,
+  col.names = c("Borough", names(borough_year_avg)[-1]),
+  caption = "Average Rental Price by Borough and Year"
+)
+```

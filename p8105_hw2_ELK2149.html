@@ -630,6 +630,124 @@ zip_116</code></pre>
 <pre><code>## [1] 147</code></pre>
 <pre class="r"><code>zip_under_10</code></pre>
 <pre><code>## [1] 171</code></pre>
+<p>Some zip codes are observed rarely, because the land they serve is
+zoned as non-residential areas, where sales would not be accomplished on
+the Zillow website. Other zip codes serve entirely residential areas,
+which would demonstrate greater turnover on Zillow.</p>
+<pre class="r"><code>borough_year_avg =
+  full_zip_df |&gt;
+  group_by(county, year) |&gt;
+  summarise(
+    avg_rent = mean(zori, na.rm = TRUE),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  arrange(county, year) |&gt;
+  pivot_wider(
+    names_from = year,
+    values_from = avg_rent
+  ) |&gt;
+  select(where(~ !all(is.na(.))))
+
+borough_year_avg</code></pre>
+<pre><code>## # A tibble: 5 × 11
+##   county   `2015` `2016` `2017` `2018` `2019` `2020` `2021` `2022` `2023` `2024`
+##   &lt;chr&gt;     &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;
+## 1 Bronx     1760.  1520.  1544.  1639.  1706.  1811.  1858.  2054.  2285.  2497.
+## 2 Kings     2493.  2520.  2546.  2547.  2631.  2555.  2550.  2868.  3015.  3126.
+## 3 New York  3006.  3015.  3109.  3160.  3285.  3091.  3124.  3753.  3908.  4053.
+## 4 Queens    2215.  2272.  2263.  2292.  2388.  2316.  2211.  2406.  2562.  2694.
+## 5 Richmond   NaN    NaN    NaN    NaN    NaN   1978.  2045.  2147.  2333.  2536.</code></pre>
+<pre class="r"><code>kable(
+  borough_year_avg,
+  digits = 0,
+  col.names = c(&quot;Borough&quot;, names(borough_year_avg)[-1]),
+  caption = &quot;Average Rental Price by Borough and Year&quot;
+)</code></pre>
+<table>
+<caption>Average Rental Price by Borough and Year</caption>
+<thead>
+<tr class="header">
+<th align="left">Borough</th>
+<th align="right">2015</th>
+<th align="right">2016</th>
+<th align="right">2017</th>
+<th align="right">2018</th>
+<th align="right">2019</th>
+<th align="right">2020</th>
+<th align="right">2021</th>
+<th align="right">2022</th>
+<th align="right">2023</th>
+<th align="right">2024</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Bronx</td>
+<td align="right">1760</td>
+<td align="right">1520</td>
+<td align="right">1544</td>
+<td align="right">1639</td>
+<td align="right">1706</td>
+<td align="right">1811</td>
+<td align="right">1858</td>
+<td align="right">2054</td>
+<td align="right">2285</td>
+<td align="right">2497</td>
+</tr>
+<tr class="even">
+<td align="left">Kings</td>
+<td align="right">2493</td>
+<td align="right">2520</td>
+<td align="right">2546</td>
+<td align="right">2547</td>
+<td align="right">2631</td>
+<td align="right">2555</td>
+<td align="right">2550</td>
+<td align="right">2868</td>
+<td align="right">3015</td>
+<td align="right">3126</td>
+</tr>
+<tr class="odd">
+<td align="left">New York</td>
+<td align="right">3006</td>
+<td align="right">3015</td>
+<td align="right">3109</td>
+<td align="right">3160</td>
+<td align="right">3285</td>
+<td align="right">3091</td>
+<td align="right">3124</td>
+<td align="right">3753</td>
+<td align="right">3908</td>
+<td align="right">4053</td>
+</tr>
+<tr class="even">
+<td align="left">Queens</td>
+<td align="right">2215</td>
+<td align="right">2272</td>
+<td align="right">2263</td>
+<td align="right">2292</td>
+<td align="right">2388</td>
+<td align="right">2316</td>
+<td align="right">2211</td>
+<td align="right">2406</td>
+<td align="right">2562</td>
+<td align="right">2694</td>
+</tr>
+<tr class="odd">
+<td align="left">Richmond</td>
+<td align="right">NaN</td>
+<td align="right">NaN</td>
+<td align="right">NaN</td>
+<td align="right">NaN</td>
+<td align="right">NaN</td>
+<td align="right">1978</td>
+<td align="right">2045</td>
+<td align="right">2147</td>
+<td align="right">2333</td>
+<td align="right">2536</td>
+</tr>
+</tbody>
+</table>
 
 
 
