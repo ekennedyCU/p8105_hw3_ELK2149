@@ -141,3 +141,17 @@ full_zip_df =
 
 ```
 
+```{r}
+zip_count = full_zip_df |>
+  count(zip_code, name = "obs")
+
+zip_116 = zip_count |> filter(obs == 116) |> nrow()
+
+zip_under_10 = zip_count |> filter(obs < 10) |> nrow()
+
+zip_116
+zip_under_10
+```
+
+Some zip codes are observed rarely, because the land they serve is zoned as non-residential areas, where sales would not be accomplished on the Zillow website. Other zip codes serve entirely residential areas, which would demonstrate greater turnover on Zillow.
+

@@ -619,6 +619,17 @@ full_zip_df =
     zip_code, year, month, day, county, neighborhood, city, state, zori, everything(), -state_fips,
     -county_code, -region_type, -state_name, -metro, -file_date, -county_name
   )</code></pre>
+<pre class="r"><code>zip_count = full_zip_df |&gt;
+  count(zip_code, name = &quot;obs&quot;)
+
+zip_116 = zip_count |&gt; filter(obs == 116) |&gt; nrow()
+
+zip_under_10 = zip_count |&gt; filter(obs &lt; 10) |&gt; nrow()
+
+zip_116</code></pre>
+<pre><code>## [1] 147</code></pre>
+<pre class="r"><code>zip_under_10</code></pre>
+<pre><code>## [1] 171</code></pre>
 
 
 
