@@ -52,9 +52,20 @@ instacart |>
   geom_col() +
   labs(
     title = "Number of Items Ordered per Aisle",
-    x = "Aisle",
+    x = "Aisle Name",
     y = "Number of Items Ordered"
   ) + 
   theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
   
+```
+
+```{r}
+
+top_items <- instacart |> 
+  filter(aisle %in% c("baking ingredients", "dog food care", "packaged vegetables fruits")) |> 
+  count(aisle, product_name, sort = TRUE) |> 
+  group_by(aisle) |> 
+  slice_head(n = 3)
+
+top_items
 ```
