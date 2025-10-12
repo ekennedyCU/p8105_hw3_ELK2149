@@ -14,6 +14,7 @@ library(dplyr)
 library(readxl)
 library(knitr)
 library(ggplot2)
+library(patchwork)
 
 
 theme_set(theme_minimal(base_size = 12))
@@ -197,7 +198,7 @@ zip_year = full_zip_df |>
   summarise(rental_price = mean(zori, na.rm = TRUE), .groups = "drop")
 
 #facilitating comparisons across boroughs
-borough_year <- zip_year |>
+borough_year = zip_year |>
   group_by(county, year) |>
   summarise(rental_price_b = mean(rental_price, na.rm = TRUE), .groups = "drop")
 
@@ -224,12 +225,13 @@ borough_plot
 Perhaps the most significant elements of this plot is the borough averages demonstrating that the average rent of each borough never cross - that is the Bronx is considitently the cheapest borough, as New York is consistently the most expensive.
 
 ```{r}
-zip_month_2023 <- full_zip_df |>
+zip_month_2023 = full_zip_df |>
   filter(year == 2023, !is.na(zori)) |>
   group_by(county, zip_code, month) |>
   summarise(rental_price = mean(zori, na.rm = TRUE), .groups = "drop")
 
-ggplot(zip_month_2023, aes(x = county, y = rental_price, fill = county)) +
+zip_boxplot = 
+  ggplot(zip_month_2023, aes(x = county, y = rental_price, fill = county)) +
   geom_boxplot() +
   labs(
     title = "Distribution of Monthly Rental Prices",
@@ -239,4 +241,19 @@ ggplot(zip_month_2023, aes(x = county, y = rental_price, fill = county)) +
   theme_minimal(base_size = 12) +
   theme(
     legend.position = "none",)
+
+zip_boxplot
+```
+
+Consistent with previous plot, Manhattan has the highest average and highest rent costs in the database, while the Brox has the lowest, and the lowest average. 
+
+
+```{r}
+combined_plot <- borough_plot + zip_boxplot +
+  plot_layout(widths = c(2, 1)) +
+  plot_annotation(
+    title = "Analysis of NYC Rental Prices"
+  )
+
+combined_plot
 ```
