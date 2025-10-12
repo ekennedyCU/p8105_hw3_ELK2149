@@ -14,6 +14,9 @@ library(dplyr)
 library(readxl)
 library(knitr)
 library(ggplot2)
+
+
+theme_set(theme_minimal(base_size = 12))
 ```
 
 ***Problem 1***
@@ -131,7 +134,12 @@ full_zip_df =
 # cleaning dataset for redundant variables, separating out year month and day for upcoming analysis, regordering columns for ease of reading
 full_zip_df = 
   full_zip_df |> 
-  mutate(date = str_remove(date, "^x")) |> 
+  mutate(
+    date = str_remove(date, "^x"),
+    county = recode(county,
+                    "Kings" = "Brooklyn",
+                    "New York" = "Manhattan",
+                    "Richmond" = "Staten Island")) |> 
   separate(date, into = c("year", "month", "day"), sep = "_", convert = TRUE) |>
   mutate(month = month.name[month]) |> 
   select(
@@ -180,7 +188,7 @@ kable(
 )
 ```
 
-It appears most rents dropped in Kings, New York, and Queens (but not the Bronx) in 2020 and 2021. Richmond data was not included until 2020, so the same observation cannot be made. 
+It appears most rents dropped in Brooklyn, New York, and Queens (but not the Bronx) in 2020 and 2021. Staten island data was not included until 2020, so the same observation cannot be made. 
 
 ```{r}
 zip_year = full_zip_df |>
@@ -193,7 +201,7 @@ borough_year <- zip_year |>
   group_by(county, year) |>
   summarise(rental_price_b = mean(rental_price, na.rm = TRUE), .groups = "drop")
 
-zip_plot <- ggplot(zip_year, aes(x = year, y = rental_price, group = zip_code)) +
+zip_plot = ggplot(zip_year, aes(x = year, y = rental_price, group = zip_code)) +
   geom_line(alpha = 0.2) +
   labs(
     title = "Rental Price Trends",
@@ -201,7 +209,7 @@ zip_plot <- ggplot(zip_year, aes(x = year, y = rental_price, group = zip_code)) 
     y = "Rental Price ($)"
   )
 
-borough_plot <- zip_plot +
+borough_plot = zip_plot +
   geom_line(
     data = borough_year,
     aes(x = year, y = rental_price_b, color = county, group = county),
@@ -211,4 +219,24 @@ borough_plot <- zip_plot +
   labs(subtitle = "Grey lines = ZIP codes, Color lines = Borough averages")
 
 borough_plot
+```
+
+Perhaps the most significant elements of this plot is the borough averages demonstrating that the average rent of each borough never cross - that is the Bronx is considitently the cheapest borough, as New York is consistently the most expensive.
+
+```{r}
+zip_month_2023 <- full_zip_df |>
+  filter(year == 2023, !is.na(zori)) |>
+  group_by(county, zip_code, month) |>
+  summarise(rental_price = mean(zori, na.rm = TRUE), .groups = "drop")
+
+ggplot(zip_month_2023, aes(x = county, y = rental_price, fill = county)) +
+  geom_boxplot() +
+  labs(
+    title = "Distribution of Monthly Rental Prices",
+    x = "Borough",
+    y = "Average Monthly Rental Price"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",)
 ```
