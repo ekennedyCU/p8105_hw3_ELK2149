@@ -570,7 +570,55 @@ knitr::kable(top_items, col.names = c(&quot;Aisle&quot;, &quot;Product Name&quot
 </tr>
 </tbody>
 </table>
-<p>*** Problem 2 ***</p>
+<p><strong><em>Problem 2</em></strong></p>
+<pre class="r"><code># cleaning names for zip codes dataset
+zip_codes_df = 
+    read_csv(&quot;./zillow_data/Zip Codes.csv&quot;, na = c(&quot;NA&quot;, &quot;.&quot;)) |&gt;
+  janitor::clean_names()</code></pre>
+<pre><code>## Rows: 322 Columns: 7
+## ── Column specification ────────────────────────────────────────────────────────
+## Delimiter: &quot;,&quot;
+## chr (4): County, County Code, File Date, Neighborhood
+## dbl (3): State FIPS, County FIPS, ZipCode
+## 
+## ℹ Use `spec()` to retrieve the full column specification for this data.
+## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
+<pre class="r"><code># cleaning names for zillow dataset, pivoting long for zori scores across dates, changing zip_code column name to faciliate joining
+
+zip_zori_df = 
+    read_csv(&quot;./zillow_data/Zip_zori.csv&quot;, na = c(&quot;NA&quot;, &quot;.&quot;)) |&gt;
+  janitor::clean_names() |&gt; 
+  pivot_longer(
+    x2015_01_31:x2024_08_31,
+    names_to = &quot;date&quot;, 
+    values_to = &quot;zori&quot;) |&gt; 
+  rename(zip_code = region_name)</code></pre>
+<pre><code>## Rows: 149 Columns: 125
+## ── Column specification ────────────────────────────────────────────────────────
+## Delimiter: &quot;,&quot;
+## chr   (6): RegionType, StateName, State, City, Metro, CountyName
+## dbl (119): RegionID, SizeRank, RegionName, 2015-01-31, 2015-02-28, 2015-03-3...
+## 
+## ℹ Use `spec()` to retrieve the full column specification for this data.
+## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
+<pre class="r"><code># joining datasets
+full_zip_df = 
+  left_join(zip_codes_df, zip_zori_df, by = &quot;zip_code&quot;)</code></pre>
+<pre><code>## Warning in left_join(zip_codes_df, zip_zori_df, by = &quot;zip_code&quot;): Detected an unexpected many-to-many relationship between `x` and `y`.
+## ℹ Row 1 of `x` matches multiple rows in `y`.
+## ℹ Row 4757 of `y` matches multiple rows in `x`.
+## ℹ If a many-to-many relationship is expected, set `relationship =
+##   &quot;many-to-many&quot;` to silence this warning.</code></pre>
+<pre class="r"><code># cleaning dataset for redundant variables, separating out year month and day for upcoming analysis, regordering columns for ease of reading
+full_zip_df = 
+  full_zip_df |&gt; 
+  mutate(date = str_remove(date, &quot;^x&quot;)) |&gt; 
+  separate(date, into = c(&quot;year&quot;, &quot;month&quot;, &quot;day&quot;), sep = &quot;_&quot;, convert = TRUE) |&gt;
+  mutate(month = month.name[month]) |&gt; 
+  select(
+    zip_code, year, month, day, county, neighborhood, city, state, zori, everything(), -state_fips,
+    -county_code, -region_type, -state_name, -metro, -file_date, -county_name
+  )</code></pre>
 
 
 

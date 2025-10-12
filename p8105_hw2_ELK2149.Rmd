@@ -97,5 +97,47 @@ ave_order_time |>
                digits = 2)
 ```
 
-*** Problem 2 ***
+***Problem 2***
+
+
+```{r}
+
+# cleaning names for zip codes dataset
+zip_codes_df = 
+    read_csv("./zillow_data/Zip Codes.csv", na = c("NA", ".")) |>
+  janitor::clean_names()
+```
+
+```{r}
+# cleaning names for zillow dataset, pivoting long for zori scores across dates, changing zip_code column name to faciliate joining
+
+zip_zori_df = 
+    read_csv("./zillow_data/Zip_zori.csv", na = c("NA", ".")) |>
+  janitor::clean_names() |> 
+  pivot_longer(
+    x2015_01_31:x2024_08_31,
+    names_to = "date", 
+    values_to = "zori") |> 
+  rename(zip_code = region_name)
+```
+
+```{r}
+# joining datasets
+full_zip_df = 
+  left_join(zip_codes_df, zip_zori_df, by = "zip_code")
+```
+
+```{r}
+# cleaning dataset for redundant variables, separating out year month and day for upcoming analysis, regordering columns for ease of reading
+full_zip_df = 
+  full_zip_df |> 
+  mutate(date = str_remove(date, "^x")) |> 
+  separate(date, into = c("year", "month", "day"), sep = "_", convert = TRUE) |>
+  mutate(month = month.name[month]) |> 
+  select(
+    zip_code, year, month, day, county, neighborhood, city, state, zori, everything(), -state_fips,
+    -county_code, -region_type, -state_name, -metro, -file_date, -county_name
+  )
+
+```
 
