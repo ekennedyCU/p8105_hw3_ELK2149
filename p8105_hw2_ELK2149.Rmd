@@ -5,9 +5,9 @@ date: "2025-10-04"
 ---
 
 ```{r}
+#pulling in all necessary libraries
 library(p8105.datasets)
 data("instacart")
-
 library(moderndive)
 library(tidyverse)
 library(dplyr)
@@ -16,7 +16,7 @@ library(knitr)
 library(ggplot2)
 library(patchwork)
 
-
+#setting theme (minimal)
 theme_set(theme_minimal(base_size = 12))
 ```
 
@@ -24,12 +24,12 @@ theme_set(theme_minimal(base_size = 12))
 
 ```{r}
 instacart |> 
-  janitor::clean_names()
+  janitor::clean_names() #cleaning names
 
 top_reordered <- instacart |> 
-  group_by(product_name) |> 
+  group_by(product_name) |> #grouping by product name
   summarise(total_reorders = sum(reordered)) |> 
-  arrange(desc(total_reorders)) |> 
+  arrange(desc(total_reorders)) |> # identifying the most reordered item
   slice(1)
 ```
 
@@ -42,7 +42,7 @@ There are `r dplyr::n_distinct(instacart$department)` distinct departments ident
 The most frequently ordered product in the dataset is `r names(which.max(table(instacart$product_name)))`, with a total of `r max(table(instacart$product_name))` orders. `r top_reordered$product_name` is also the most reordered item, with `r top_reordered$total_reorders` reorders.
 
 ```{r}
-aisle_order_counts <- instacart %>%
+aisle_order_counts = instacart |>  #assempling a count of orders per aisle
   count(aisle, sort = TRUE)
 aisle_order_counts
 ```
@@ -52,42 +52,42 @@ The top 5 aisles by total items ordered are `r paste(aisle_order_counts$aisle[1:
 ```{r}
 instacart |> 
   count(aisle, sort = TRUE) |> 
-  filter(n > 10000) |> 
+  filter(n > 10000) |> #only looking at items with over 10,000 orders
   
   ggplot(aes(x = reorder(aisle, n), y = n)) +
   geom_col() +
   labs(
     title = "Number of Items Ordered per Aisle",
-    x = "Aisle Name",
+    x = "Aisle",
     y = "Number of Items Ordered"
   ) + 
-  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1)) #making text more readable
   
 ```
 
 ```{r}
 
-top_items <- instacart |> 
+top_items = instacart |> 
   filter(aisle %in% c("baking ingredients", "dog food care", "packaged vegetables fruits")) |> 
   count(aisle, product_name, sort = TRUE) |> 
   group_by(aisle) |> 
-  slice_head(n = 3)
+  slice_head(n = 3) #taking only the top three
 
-knitr::kable(top_items, col.names = c("Aisle", "Product Name", "Number of Orders"))
+knitr::kable(top_items, col.names = c("Aisle", "Product Name", "Number of Orders")) #generating a cleaner table.
 
 ```
 
 ```{r}
-ave_order_time <- instacart |> 
+ave_order_time = instacart |> 
   filter(product_name %in% c("Pink Lady Apples", "Coffee Ice Cream")) |> 
-  group_by(product_name, order_dow) |> 
+  group_by(product_name, order_dow) |> #filtering by target products
   summarise(mean_hour = mean(order_hour_of_day)) |> 
   pivot_wider(
-    names_from = order_dow,
+    names_from = order_dow, #pivoting wider for analysis
     values_from = mean_hour
   )
 
-ave_order_time |> 
+ave_order_time |> #converting days of the week to actual names
   rename(
     Sunday = `0`,
     Monday = `1`,
@@ -97,8 +97,7 @@ ave_order_time |>
     Friday = `5`,
     Saturday = `6`
   ) |> 
-  knitr::kable(col.names = c("Product", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"),
-               digits = 2)
+  knitr::kable(col.names = c("Product", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"), digits = 2) #shortening column names
 ```
 
 ***Problem 2***
@@ -151,6 +150,8 @@ full_zip_df =
 ```
 
 ```{r}
+#finding zip codes with data for every day vs. those with less than 10 days
+
 zip_count = full_zip_df |>
   count(zip_code, name = "obs")
 
@@ -165,6 +166,7 @@ zip_under_10
 Some zip codes are observed rarely, because the land they serve is zoned as non-residential areas, where sales would not be accomplished on the Zillow website. Other zip codes serve entirely residential areas, which would demonstrate greater turnover on Zillow. There are `r zip_116` zip codes represented for every month of the data set, while `r zip_under_10` zip codes are found in less than 10 months.
 
 ```{r}
+#establishing trend lines across borough
 borough_year_avg =
   full_zip_df |>
   group_by(county, year) |>
@@ -172,7 +174,7 @@ borough_year_avg =
     avg_rent = mean(zori, na.rm = TRUE),
     .groups = "drop"
   ) |>
-  arrange(county, year) |>
+  arrange(county, year) |> 
   pivot_wider(
     names_from = year,
     values_from = avg_rent
@@ -210,6 +212,7 @@ zip_plot = ggplot(zip_year, aes(x = year, y = rental_price, group = zip_code)) +
     y = "Rental Price ($)"
   )
 
+#generating combined plot
 borough_plot = zip_plot +
   geom_line(
     data = borough_year,
@@ -225,11 +228,13 @@ borough_plot
 Perhaps the most significant elements of this plot is the borough averages demonstrating that the average rent of each borough never cross - that is the Bronx is considitently the cheapest borough, as New York is consistently the most expensive.
 
 ```{r}
+#Summarzing rental price across zip codes for each month in 2023
 zip_month_2023 = full_zip_df |>
   filter(year == 2023, !is.na(zori)) |>
   group_by(county, zip_code, month) |>
   summarise(rental_price = mean(zori, na.rm = TRUE), .groups = "drop")
 
+generating boxplot of distribution of monthly rental prices by borough
 zip_boxplot = 
   ggplot(zip_month_2023, aes(x = county, y = rental_price, fill = county)) +
   geom_boxplot() +
@@ -249,6 +254,7 @@ Consistent with previous plot, Manhattan has the highest average and highest ren
 
 
 ```{r}
+#combining and exporting box plots as a singular image
 combined_plot = borough_plot + zip_boxplot +
   plot_layout(widths = c(2, 1)) +
   plot_annotation(
@@ -265,20 +271,21 @@ ggplot2::ggsave(
 ***Problem 3***
 
 ```{r}
+#uploading csv files, and specifying where in the covar data we want to upload, avoiding legends
 accel = read_csv("./PRBLM3/accel.csv", na = c("NA", "."))
 covar_raw = read.csv("./PRBLM3/covar.csv", header = FALSE, stringsAsFactors = FALSE)
 new_header = as.character(covar_raw[5, ])
 covar = covar_raw[6:nrow(covar_raw), ]
 colnames(covar) = new_header
 
-accel_covar = accel |> 
+accel_covar = accel |> #combining two dataframes by SEQN
   mutate(SEQN = as.character(SEQN)) |> 
   left_join(
     covar |>  mutate(SEQN = as.character(SEQN)),
     by = "SEQN"
   )
 
-accel_covar = accel_covar |> 
+accel_covar = accel_covar |> #cleaning dataset to make variables numeric or character as necessary, while mantaining factor level of education for sake of graphing
   mutate(
     age = as.numeric(age),            
     BMI = as.numeric(BMI),            
@@ -300,9 +307,9 @@ accel_covar = accel_covar |>
 
 accel_covar = accel_covar |>
   filter(age >= 21) |>
-  drop_na(age, sex, education, BMI)
+  drop_na(age, sex, education, BMI) #removing unnecessary variable
 
-edu_table <- accel_covar |> 
+edu_table <- accel_covar |>  #creating a clean table of activity by sex and education level
   group_by(education, sex) |>        
   summarise(n = n(), .groups = "drop") |> 
   pivot_wider(
@@ -313,4 +320,71 @@ edu_table <- accel_covar |>
   arrange(education)
 
 knitr::kable(edu_table)
+
+#generating plot for age distrubtion by sex and education level. 
+ggplot(accel_covar, aes(x = education, y = age, fill = sex)) +
+  geom_boxplot() +
+  labs(
+    title = "Age Distribution by Sex and Education Level",
+    x = "Education Level",
+    y = "Age",
+    fill = "Sex"
+  )
 ```
+
+Age distribution appears to be lower in the more than highschhol education group, as compared to the other two education groups
+
+```{r}
+
+#calculating in long temporarily to then create total activity measure
+accel_covar = accel_covar |> 
+  rowwise() |> 
+  mutate(
+    total_activity = sum(c_across(starts_with("min")), na.rm = TRUE)
+  ) |> 
+  ungroup()
+
+accel_covar <- accel_covar |>
+  mutate(total_activity = rowSums(dplyr::select(accel_covar, starts_with("min")), na.rm = TRUE))
+
+#generating plot for Total activity by across age, by sex and education level, including smooth line,
+ggplot(accel_covar, aes(x = age, y = total_activity, color = sex)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE) +  
+  facet_wrap(~ education, scales = "free_y") +
+  labs(
+    title = "Total Activity vs Age by Sex and Education Level",
+    x = "Age",
+    y = "Total Activity",
+    color = "Sex"
+  )
+```
+Activity appears to reduce more steeply for those with less educational attainment, compared to those with more than highschool education. 
+
+```{r}
+accel_covar_long <- accel_covar |> 
+  pivot_longer(
+    cols = starts_with("min"),
+    names_to = "minute",
+    values_to = "activity"
+  ) |> 
+  mutate(
+    minute = as.numeric(gsub("min", "", minute))
+  )
+```
+
+
+```{r}
+  ggplot(accel_covar_long, aes(x = minute, y = activity, color = sex)) +
+  geom_smooth(se = FALSE, method = "loess", span = 0.1) + 
+  facet_wrap(~ education, ncol = 1) +
+  labs(
+    title = "24-Hour Activity Profiles by Education Level and Sex",
+    x = "Minute of Day",
+    y = "Activity",
+    color = "Sex"
+  )
+
+```
+
+Participants appear to demonstrate a similar curve of activity across the minutes of the day, despite differences in sex, and educational attainment. 
