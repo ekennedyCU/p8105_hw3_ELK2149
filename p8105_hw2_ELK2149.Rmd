@@ -277,4 +277,40 @@ accel_covar = accel |>
     covar |>  mutate(SEQN = as.character(SEQN)),
     by = "SEQN"
   )
+
+accel_covar = accel_covar |> 
+  mutate(
+    age = as.numeric(age),            
+    BMI = as.numeric(BMI),            
+    sex = as.character(sex),  
+    education = as.character(education),
+    sex = recode(sex,
+      "1" = "Male",
+      "2" = "Female"
+    ), 
+    education = factor(
+      recode(education,
+        "1" = "Less than high school",
+        "2" = "High school equivalent",
+        "3" = "More than high school"
+      ),
+      levels = c("Less than high school", "High school equivalent", "More than high school"),
+      ordered = TRUE)
+  )
+
+accel_covar = accel_covar |>
+  filter(age >= 21) |>
+  drop_na(age, sex, education, BMI)
+
+edu_table <- accel_covar |> 
+  group_by(education, sex) |>        
+  summarise(n = n(), .groups = "drop") |> 
+  pivot_wider(
+    names_from = sex, 
+    values_from = n,
+    values_fill = 0
+  ) |>
+  arrange(education)
+
+knitr::kable(edu_table)
 ```

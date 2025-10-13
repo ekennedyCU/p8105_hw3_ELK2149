@@ -861,7 +861,69 @@ accel_covar = accel |&gt;
   left_join(
     covar |&gt;  mutate(SEQN = as.character(SEQN)),
     by = &quot;SEQN&quot;
-  )</code></pre>
+  )
+
+accel_covar = accel_covar |&gt; 
+  mutate(
+    age = as.numeric(age),            
+    BMI = as.numeric(BMI),            
+    sex = as.character(sex),  
+    education = as.character(education),
+    sex = recode(sex,
+      &quot;1&quot; = &quot;Male&quot;,
+      &quot;2&quot; = &quot;Female&quot;
+    ), 
+    education = factor(
+      recode(education,
+        &quot;1&quot; = &quot;Less than high school&quot;,
+        &quot;2&quot; = &quot;High school equivalent&quot;,
+        &quot;3&quot; = &quot;More than high school&quot;
+      ),
+      levels = c(&quot;Less than high school&quot;, &quot;High school equivalent&quot;, &quot;More than high school&quot;),
+      ordered = TRUE)
+  )
+
+accel_covar = accel_covar |&gt;
+  filter(age &gt;= 21) |&gt;
+  drop_na(age, sex, education, BMI)
+
+edu_table &lt;- accel_covar |&gt; 
+  group_by(education, sex) |&gt;        
+  summarise(n = n(), .groups = &quot;drop&quot;) |&gt; 
+  pivot_wider(
+    names_from = sex, 
+    values_from = n,
+    values_fill = 0
+  ) |&gt;
+  arrange(education)
+
+knitr::kable(edu_table)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">education</th>
+<th align="right">Female</th>
+<th align="right">Male</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Less than high school</td>
+<td align="right">28</td>
+<td align="right">27</td>
+</tr>
+<tr class="even">
+<td align="left">High school equivalent</td>
+<td align="right">23</td>
+<td align="right">35</td>
+</tr>
+<tr class="odd">
+<td align="left">More than high school</td>
+<td align="right">59</td>
+<td align="right">56</td>
+</tr>
+</tbody>
+</table>
 
 
 
