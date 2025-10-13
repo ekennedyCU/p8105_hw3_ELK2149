@@ -854,7 +854,14 @@ combined_plot</code></pre>
 <pre class="r"><code>covar_raw = read.csv(&quot;./PRBLM3/covar.csv&quot;, header = FALSE, stringsAsFactors = FALSE)
 new_header = as.character(covar_raw[5, ])
 covar = covar_raw[6:nrow(covar_raw), ]
-colnames(covar) = new_header</code></pre>
+colnames(covar) = new_header
+
+accel_covar = accel |&gt; 
+  mutate(SEQN = as.character(SEQN)) |&gt; 
+  left_join(
+    covar |&gt;  mutate(SEQN = as.character(SEQN)),
+    by = &quot;SEQN&quot;
+  )</code></pre>
 
 
 

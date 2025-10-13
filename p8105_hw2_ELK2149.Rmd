@@ -271,4 +271,10 @@ new_header = as.character(covar_raw[5, ])
 covar = covar_raw[6:nrow(covar_raw), ]
 colnames(covar) = new_header
 
+accel_covar = accel |> 
+  mutate(SEQN = as.character(SEQN)) |> 
+  left_join(
+    covar |>  mutate(SEQN = as.character(SEQN)),
+    by = "SEQN"
+  )
 ```
