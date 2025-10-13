@@ -261,3 +261,14 @@ ggplot2::ggsave(
   "results/rent_combined.png"
 )
 ```
+
+***Problem 3***
+
+```{r}
+accel = read_csv("./PRBLM3/accel.csv", na = c("NA", "."))
+covar_raw = read.csv("./PRBLM3/covar.csv", header = FALSE, stringsAsFactors = FALSE)
+new_header = as.character(covar_raw[5, ])
+covar = covar_raw[6:nrow(covar_raw), ]
+colnames(covar) = new_header
+
+```

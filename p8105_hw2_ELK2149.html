@@ -842,6 +842,19 @@ combined_plot</code></pre>
   &quot;results/rent_combined.png&quot;
 )</code></pre>
 <pre><code>## Saving 7 x 5 in image</code></pre>
+<p><strong><em>Problem 3</em></strong></p>
+<pre class="r"><code>accel = read_csv(&quot;./PRBLM3/accel.csv&quot;, na = c(&quot;NA&quot;, &quot;.&quot;))</code></pre>
+<pre><code>## Rows: 250 Columns: 1441
+## ── Column specification ────────────────────────────────────────────────────────
+## Delimiter: &quot;,&quot;
+## dbl (1441): SEQN, min1, min2, min3, min4, min5, min6, min7, min8, min9, min1...
+## 
+## ℹ Use `spec()` to retrieve the full column specification for this data.
+## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
+<pre class="r"><code>covar_raw = read.csv(&quot;./PRBLM3/covar.csv&quot;, header = FALSE, stringsAsFactors = FALSE)
+new_header = as.character(covar_raw[5, ])
+covar = covar_raw[6:nrow(covar_raw), ]
+colnames(covar) = new_header</code></pre>
 
 
 
