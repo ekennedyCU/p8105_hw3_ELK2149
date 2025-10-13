@@ -1,7 +1,8 @@
 ---
-title: "p8105_hw3_ELK2149"
-output: html_document
-date: "2025-10-04"
+title: "Homework 3"
+output: github_document
+date: "2025-10-13"
+author: Evan Kennedy, ELK2149
 ---
 
 ```{r}
@@ -234,7 +235,7 @@ zip_month_2023 = full_zip_df |>
   group_by(county, zip_code, month) |>
   summarise(rental_price = mean(zori, na.rm = TRUE), .groups = "drop")
 
-generating boxplot of distribution of monthly rental prices by borough
+#generating boxplot of distribution of monthly rental prices by borough
 zip_boxplot = 
   ggplot(zip_month_2023, aes(x = county, y = rental_price, fill = county)) +
   geom_boxplot() +
